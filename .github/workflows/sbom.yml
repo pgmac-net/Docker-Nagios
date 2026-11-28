@@ -8,7 +8,7 @@ on:
 
 jobs:
   sbom:
-    uses: pgmac-net/pg-actions/.github/workflows/sbom.yml@0d5f976fe4adf0a759a036a21757a7697264d2ca # main
+    uses: pgmac-net/pg-actions/.github/workflows/sbom.yml@440fdbda2cbaff71d18776defd8d96375408cf2f # main
     secrets: inherit
     permissions:
       attestations: write
