@@ -49,7 +49,7 @@ jobs:
     # the image project macro.int.pgmac.net:5000/nagios / <tag>@<digest>, then attested with the
     # SBoM (public repo). Replaces the syft scan and the upload to a stored project UUID.
     needs: [build-n-push]
-    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@8d3f236e838c0d645c3c21e79e912f862283f853 # main
+    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@440fdbda2cbaff71d18776defd8d96375408cf2f # main
     with:
       image: macro.int.pgmac.net:5000/nagios
       digest: ${{ needs.build-n-push.outputs.digest }}
