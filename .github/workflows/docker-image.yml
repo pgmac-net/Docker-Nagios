@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   slack-start:
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@213a24d92a9611d1251b9016931960deb5c18838 # main
     secrets: inherit
 
   build-n-push:
@@ -66,7 +66,7 @@ jobs:
   slack-end:
     if: always()
     needs: [slack-start, build-n-push, image-sbom]
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@213a24d92a9611d1251b9016931960deb5c18838 # main
     with:
       ts: ${{ needs.slack-start.outputs.ts }}
       start: ${{ needs.slack-start.outputs.start }}
