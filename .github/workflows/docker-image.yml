@@ -10,19 +10,22 @@ permissions: {}
 
 jobs:
   slack-start:
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@dbf185cd9eda441af36c4e678f3034e23740d25e # main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
     secrets: inherit
 
   build-n-push:
     needs: [slack-start]
+    # A failed start notification (this repo has no SLACK_BOT_TOKEN) must not stop the build.
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
     outputs:
       digest: ${{ steps.push.outputs.digest }}
       tag: ${{ steps.vars.outputs.tag }}
-    # self-hosted: builds via BuildKit over TCP to buildkitd.arc-runners.svc.cluster.local and
-    # pushes to macro.int.pgmac.net:5000, then attests against that registry. See pgmac-net/homelabia#176.
-    runs-on: self-hosted
+    # Self-hosted: builds via BuildKit over TCP and pushes to macro.int.pgmac.net:5000, then attests
+    # against that registry (pgmac-net/homelabia#176). This is a public repository, so it runs on
+    # the isolated public-repo runners and their own rootless BuildKit (pgmac-net/homelabia#629).
+    runs-on: public-self-hosted
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -34,7 +37,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
         with:
           driver: remote
-          endpoint: tcp://buildkitd.arc-runners.svc.cluster.local:1234
+          endpoint: tcp://buildkitd-public.arc-runners-public.svc.cluster.local:1234
 
       - name: Build and push Docker image
         id: push
@@ -49,12 +52,15 @@ jobs:
     # the image project macro.int.pgmac.net:5000/nagios / <tag>@<digest>, then attested with the
     # SBoM (public repo). Replaces the syft scan and the upload to a stored project UUID.
     needs: [build-n-push]
-    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@dbf185cd9eda441af36c4e678f3034e23740d25e # main
+    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
     with:
       image: macro.int.pgmac.net:5000/nagios
       digest: ${{ needs.build-n-push.outputs.digest }}
       tag: ${{ needs.build-n-push.outputs.tag }}
       insecure-registry: true
+      # The public runners reach Dependency-Track's API server in-cluster, not its ingress.
+      runs-on: public-self-hosted
+      dt-api-url: http://dependency-track-api-server.ci.svc.cluster.local:8080
     permissions:
       id-token: write
       attestations: write
@@ -66,7 +72,7 @@ jobs:
   slack-end:
     if: always()
     needs: [slack-start, build-n-push, image-sbom]
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@dbf185cd9eda441af36c4e678f3034e23740d25e # main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
     with:
       ts: ${{ needs.slack-start.outputs.ts }}
       start: ${{ needs.slack-start.outputs.start }}
