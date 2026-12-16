@@ -8,7 +8,13 @@ on:
 
 jobs:
   sbom:
-    uses: pgmac-net/pg-actions/.github/workflows/sbom.yml@dbf185cd9eda441af36c4e678f3034e23740d25e # main
+    uses: pgmac-net/pg-actions/.github/workflows/sbom.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
+    # Public repository: the isolated public-repo runners, which reach Dependency-Track's API
+    # server in-cluster rather than its ingress (pgmac-net/homelabia#629). Without runs-on the
+    # reusable defaults to the private 'self-hosted' label, which public repos can't use.
+    with:
+      runs-on: public-self-hosted
+      dt-api-url: http://dependency-track-api-server.ci.svc.cluster.local:8080
     secrets: inherit
     permissions:
       attestations: write
