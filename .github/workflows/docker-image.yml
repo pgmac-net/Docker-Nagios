@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   slack-start:
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-start.yml@869e5fac742739457414bd0f36bb434f1f1f328f # main
     # The reusable asks for contents: read; the workflow-level permissions: {} would refuse it.
     permissions:
       contents: read
@@ -55,7 +55,7 @@ jobs:
     # the image project macro.int.pgmac.net:5000/nagios / <tag>@<digest>, then attested with the
     # SBoM (public repo). Replaces the syft scan and the upload to a stored project UUID.
     needs: [build-n-push]
-    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
+    uses: pgmac-net/pg-actions/.github/workflows/image-sbom.yml@869e5fac742739457414bd0f36bb434f1f1f328f # main
     with:
       image: macro.int.pgmac.net:5000/nagios
       digest: ${{ needs.build-n-push.outputs.digest }}
@@ -75,7 +75,7 @@ jobs:
   slack-end:
     if: always()
     needs: [slack-start, build-n-push, image-sbom]
-    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@8bcd6bef6ff4eb754ea70002339c5a1ede528d79 # main
+    uses: pgmac-net/pg-actions/.github/workflows/slack-notify-end.yml@869e5fac742739457414bd0f36bb434f1f1f328f # main
     permissions:
       contents: read
     with:
